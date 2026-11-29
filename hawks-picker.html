@@ -25,7 +25,7 @@
           --c-buff: #e8d3a8; --c-pale: #f2ece1; --c-gray: #7f8890; --c-slate: #5e6870; --c-graybrown: #8a7864; --c-pink: #e9c2b0;
           --c-yellow: #e2bd2a; --c-orange: #e0872a; --c-red: #b5231e; --c-iris-dark: #4a3424; --c-flight: #d3d6d9; --c-dflight: #6e7377;
           --c-tailgray: #a8a39a; --c-tailwhite: #f4f1ea;
-          --c-rtorange: #c9622c; --c-rtrust: #ad4a2b; --c-rtdeep: #9e3f29; --c-rtpink: #edc6b0; --c-rtpinkdeep: #e2ae97; }
+          --c-rtorange: #c9622c; --c-rtrust: #ad4a2b; --c-rtdeep: #9e3f29; --c-rtpink: #efbe96; --c-rtpinkdeep: #e8a87c; }
   .side-label { fill: var(--muted); font-size: 13px; font-style: italic; }
   @media (max-width: 820px) { .side-label { font-size: 16px; } .label text { font-size: 16px; } }
   .notes { margin-top: 20px; font-size: 15px; }
@@ -300,12 +300,12 @@
     <g class="label" data-q="underparts"><line x1="44" y1="168" x2="96" y2="168"/><text x="40" y="160" text-anchor="end">Belly</text></g>
     <g class="label" data-q="back"><line x1="226" y1="112" x2="190" y2="138"/><text x="226" y="104" text-anchor="middle">Back</text></g>
     <g class="label" data-q="wingtips"><line x1="246" y1="222" x2="204" y2="246"/><text x="246" y="214" text-anchor="middle">Wingtips</text></g>
-    <g class="label" data-q="tail"><line x1="234" y1="318" x2="206" y2="306"/><text x="238" y="324" text-anchor="start">Tail</text></g>
+    <g class="label" data-q="tailtop"><line x1="234" y1="318" x2="206" y2="306"/><text x="238" y="324" text-anchor="start">Tail, above</text></g>
     <g class="label" data-q="legs"><line x1="72" y1="300" x2="118" y2="268"/><text x="68" y="312" text-anchor="middle">Legs</text></g>
     <g class="label" data-q="underwing"><line x1="362" y1="58" x2="362" y2="96"/><text x="362" y="50" text-anchor="middle">Underwing</text></g>
     <g class="label" data-q="underwing"><line x1="280" y1="72" x2="276" y2="102"/><text x="280" y="64" text-anchor="middle">Wingtip</text></g>
     <g class="label" data-q="shape"><line x1="560" y1="186" x2="540" y2="146"/><text x="560" y="204" text-anchor="middle">Shape</text></g>
-    <g class="label" data-q="tail"><line x1="500" y1="250" x2="452" y2="230"/><text x="504" y="256" text-anchor="start">Tail</text></g>
+    <g class="label" data-q="tailbelow"><line x1="500" y1="250" x2="452" y2="230"/><text x="504" y="256" text-anchor="start">Tail, below</text></g>
   </svg>
 </template>
 
@@ -321,6 +321,37 @@
              tailg: { transform: 'scaleY(' + perch + ')', transformOrigin: '50% 0' } };
   }
   function body(c) { return { breast: C(c), belly: C(c), fbody: C(c) }; }
+  // One list of tail answers, split into the perched view (tail from above) and the flying view (tail from below).
+  // Each side keeps only its own drawing's parts: tail + t* overlays above, ftail + f* overlays below.
+  var TOP_KEY = /^(tail|t(sub|tip|fleck|bars|bands|streak).*)$/, BELOW_KEY = /^(ftail|f(sub|tip|fleck|bars|bands|streak).*)$/;
+  function side(look, re) { var o = {}; for (var k in look) if (re.test(k)) o[k] = look[k]; return o; }
+  function tailAbove(id, title, help, opts) {
+    return { id: id, title: title, help: help, options: opts.map(function (o) {
+      return { label: o.label, fits: o.fits, check: o.check, look: side(o.look, TOP_KEY) }; }) };
+  }
+  function tailBelow(id, title, help, check, opts, labels) {
+    return { id: id, title: title, help: help, check: check, options: opts.map(function (o, i) {
+      return { label: labels[i], fits: o.fits, look: side(o.look, BELOW_KEY) }; }) };
+  }
+  var ABOVE_HELP = 'The upper side: a perched bird seen from the side or behind, or a flying bird banking away. A perched bird facing you shows the underside.';
+  var BELOW_HELP = 'The underside: a bird flying overhead, or a perched bird facing you. Light shines through, so colors look paler.';
+  var BELOW_CHECK = 'Red-tailed forms from below: Bryce W. Robinson’s Red-tailed Hawk Project plates, where red tails look pale orange to salmon. The other species’ below-view wording is general field-guide knowledge.';
+  var KR = 'Krider’s face marks: Bryce W. Robinson’s kriderii plate.';
+  var PLATES = 'Bryce W. Robinson’s Red-tailed Hawk Project plates. Only the Red-tailed forms are covered; other hawks aren’t scored on this.';
+  var UTC_AD = { id: 'utc', title: 'Feathers just above the tail (uppertail coverts)', help: 'The short feathers over the base of the tail, seen from above.', check: PLATES, options: [
+    { label: 'Partly rufous, crossed by a thick black band', fits: 'rtn' },
+    { label: 'White and mostly unmarked, blending into a pale tail base', fits: 'rtk' },
+    { label: 'Brown, without a bold black band', fits: 'rte rtw ~rth ~rtk' }
+  ]};
+  var UTC_JUV = { id: 'utc', title: 'Feathers just above the tail (uppertail coverts)', help: 'The short feathers over the base of the tail, seen from above.', check: PLATES, options: [
+    { label: 'White', fits: 'rtk' },
+    { label: 'Brown', fits: 'rte rtn rtw rth' }
+  ]};
+  var UNDERTAIL_AD = { id: 'utcb', title: 'Feathers under the base of the tail (undertail coverts)', help: 'Between the legs and the tail, seen from below.', check: PLATES, options: [
+    { label: 'Barred', fits: 'rtw' },
+    { label: 'Solid rufous (dark birds)', morph: true, fits: 'rtw' },
+    { label: 'Plain white or buff', fits: 'rte rtk ~rtn ~rth' }
+  ]};
 
   var RT = 'rte rtn rtk rtw rth';
   var MORPH = 'Broad-winged’s rufous (intermediate) and dark morphs breed mostly in western Canada and are very rare in Iowa; marks are standard field-guide ones, not checked against a source I could open.';
@@ -343,11 +374,11 @@
     { id: 'fh',  name: 'Ferruginous Hawk', rare: 'Casual, west' },
     { id: 'noh', name: 'Northern Harrier' }
   ];
-  var PART_TO_Q = { flight: 'underwing', underwing: 'underwing', ftail: 'tail', tail: 'tail', fbody: 'underparts',
+  var PART_TO_Q = { flight: 'underwing', underwing: 'underwing', ftail: 'tailbelow', tail: 'tailtop', fbody: 'underparts',
                     breast: 'underparts', belly: 'underparts', head: 'head', fhead: 'head', beak: 'head',
                     back: 'back', wingtips: 'wingtips', legs: 'legs' };
-  var Q_ORDER = ['shape', 'underwing', 'tail', 'underparts', 'head', 'back', 'wingtips', 'legs', 'date', 'where'];
-  var Q_NAMES = { shape: 'Shape and flight', underwing: 'Underwing', tail: 'Tail', underparts: 'Belly and breast',
+  var Q_ORDER = ['shape', 'underwing', 'tailtop', 'tailbelow', 'underparts', 'head', 'back', 'wingtips', 'legs', 'date', 'where'];
+  var Q_NAMES = { shape: 'Shape and flight', underwing: 'Underwing', tailtop: 'Tail from above', tailbelow: 'Tail from below', underparts: 'Belly and breast',
                   head: 'Head', back: 'Back', wingtips: 'Wingtips (perched)', legs: 'Legs', date: 'Date', where: 'Where in Iowa' };
 
   // ---------- Any age ----------
@@ -410,7 +441,7 @@
     underwing: [PATAGIAL, CARPAL,
       { id: 'tone', title: 'Wing linings vs. flight feathers', options: [
         { label: 'White linings, dark gray flight feathers (two-toned)', fits: 'swh', look: { underwing: C('white'), flight: C('dflight') } },
-        { label: 'Dark linings, pale silvery flight feathers (dark birds)', morph: true, fits: 'rtw rth rlh fh ~swh bwd ~bwi', look: { underwing: C('dark'), flight: C('flight') } },
+        { label: 'Dark linings, pale silvery flight feathers (dark birds)', morph: true, fits: 'rtw rth rlh fh ~swh bwd ~bwi ~rtn', look: { underwing: C('dark'), flight: C('flight') } },
         { label: 'Rufous linings', fits: 'rsh ~rtw ~fh ~swh bwi', look: { underwing: C('rufous'), flight: C('flight') } },
         { label: 'Pale all over', fits: 'rte rtn rtk rtw rlh fh noh bwh', look: { underwing: C('white'), flight: C('flight') } }
       ]},
@@ -419,14 +450,19 @@
         { label: 'Black wingtips only', fits: 'noh ~fh', look: { tips: true } },
         { label: 'Faint or none', fits: 'rsh fh rtk', look: {} }
       ]},
+      { id: 'remiges', title: 'Bars on the flight feathers (from below)', help: 'Look at the pale feathers of the outer wing, between the linings and the dark rear edge.', check: PLATES, options: [
+        { label: 'Fine, even bars', fits: 'rte rtk ~rtn ~rtw' },
+        { label: 'Thicker bars', fits: 'rtn rtw' },
+        { label: 'Patchy: spotted, broken or missing on some feathers', fits: 'rth' }
+      ]},
       { id: 'crescent', title: 'Pale crescents near the wingtips (best backlit)', options: [
         { label: 'Yes, pale “commas” at the base of the outer flight feathers', fits: 'rsh', look: { window: true } },
         { label: 'No', fits: RT + ' bwh bwd bwi swh rlh fh noh', look: {} }
       ]}
     ],
-    tail: [
-      { id: 'tailc', title: 'Tail pattern', help: 'Seen from above when perched, or backlit in flight. From below, a red tail looks pale pink.', options: [
-        { label: 'Orange-red and plain, with a thin dark band near the white tip (sometimes none)', fits: 'rte ~rtn ~rtw',
+    tailtop: null, tailbelow: null,
+    tailOpts: [
+        { label: 'Orange-red and plain, with a thin dark band near the white tip (sometimes none)', fits: 'rte ~rtn ~rtw ~rtk',
           look: { tail: C('rtorange'), ftail: C('rtpink'), 'tsub-thin': true, 'fsub-thin': { opacity: '.5' }, ttip: true, ftip: true } },
         { label: 'Rusty red with a wider dark band near the tip; often a few bars, sometimes only near the base', fits: 'rtn ~rte ~rtw', check: 'Northern (abieticola): wider band near the tip than an Eastern’s; more banding than an Eastern, less than most Westerns, often partial or only at the base. Liguori & Sullivan (North American Birds, 2014); Bryce W. Robinson’s Red-tailed Hawk Project plate. Northern is a proposed form, not an official subspecies.',
           look: { tail: C('rtrust'), ftail: C('rtpink'), 'tsub-mid': true, 'fsub-mid': { opacity: '.7' }, 'tbars-base': { opacity: '.75' }, 'fbars-base': { opacity: '.35' }, ttip: true, ftip: true } },
@@ -446,8 +482,6 @@
           look: { tail: C('tailgray'), ftail: C('tailgray'), 'tbands-thin': true, 'fbands-thin': true, tsub: { opacity: '.85', strokeWidth: '10' }, fsub: { opacity: '.85', strokeWidth: '9' }, ttip: true, ftip: true } },
         { label: 'Long and boldly barred: gray with faint bars (male) or brown with bold dark bars (female)', fits: 'noh', check: 'Standard field-guide mark.',
           look: { tail: C('graybrown'), ftail: C('tailgray'), 'tbands-bold': true, 'fbands-bold': true } }
-      ]},
-      RUMP
     ],
     underparts: [
       { id: 'color', title: 'Overall color below', help: 'Several hawks have dark and rufous morphs as well as light ones.', options: [
@@ -455,7 +489,7 @@
         { label: 'Rufous or orange-barred', fits: 'rsh ~rtw ~swh ~fh bwh', look: body('pink') },
         { label: 'Dark brown to blackish all over (dark morph)', morph: true, fits: 'rtw rth swh rlh fh bwd ~bwi',
           look: mix(body('dark'), { head: C('dark'), fhead: C('dark') }) },
-        { label: 'Rufous breast, dark brown belly (intermediate morph)', morph: true, fits: 'rtw',
+        { label: 'Rufous or chestnut breast, dark brown belly (intermediate or dark morph)', morph: true, fits: 'rtw ~rtn', check: 'Dark Northern (abieticola): chestnut-brown breast with a noticeable dark belly band, on Bryce W. Robinson’s plate. Rare; tell it from dark Western by the thick black band on the feathers above the tail.',
           look: { breast: C('rufous'), belly: C('dark'), fbody: C('brown'), head: C('dark'), fhead: C('dark') } },
         { label: 'Blackish, with white mottling on the breast', morph: true, fits: 'rth',
           look: mix(body('black'), { head: C('black'), fhead: C('black'), speckle: true, fspeckle: true }) },
@@ -480,7 +514,9 @@
         { label: 'Owl-like facial disk', fits: 'noh', look: { facepale: { opacity: '.5' } } },
         { label: 'Brown head, white throat', fits: 'rte swh bwh ~rsh ~rtk', look: { head: C('brown'), fhead: C('brown') } },
         { label: 'Dark head and throat', fits: 'rtn rtw rth ~rlh', look: { head: C('dark'), fhead: C('dark') } },
-        { label: 'Mostly white or grayish-white head', fits: 'rtk rlh fh ~rth', look: { head: C('pale'), fhead: C('pale') } }
+        { label: 'Mostly white or grayish-white head', fits: 'rtk rlh fh ~rth', look: { head: C('pale'), fhead: C('pale') } },
+        { label: 'White eyebrow wrapping around the eye (“spectacles”), with a bold dark stripe down from the bill', fits: 'rtk', check: KR,
+          look: { head: C('pale'), fhead: C('pale'), malar: true } }
       ]}
     ],
     back: [{ id: 'back', title: 'Back and folded wing', options: [
@@ -499,7 +535,7 @@
     underwing: [PATAGIAL, CARPAL,
       { id: 'tone', title: 'Wing linings vs. flight feathers', options: [
         { label: 'Pale linings, darker flight feathers', fits: 'swh noh', look: { underwing: C('pale'), flight: C('dflight') } },
-        { label: 'Dark linings, paler flight feathers (dark birds)', morph: true, fits: 'rtw rth rlh fh ~swh bwd ~bwi', look: { underwing: C('dark'), flight: C('flight') } },
+        { label: 'Dark linings, paler flight feathers (dark birds)', morph: true, fits: 'rtw rth rlh fh ~swh bwd ~bwi ~rtn', look: { underwing: C('dark'), flight: C('flight') } },
         { label: 'Buffy-rufous wash on the linings', fits: 'rsh ~swh bwi', look: { underwing: C('buff'), flight: C('flight') } },
         { label: 'Pale all over', fits: 'rte rtn rtk rtw rlh fh bwh', look: { underwing: C('white'), flight: C('flight') } }
       ]},
@@ -508,29 +544,31 @@
         { label: 'A pale, squarish panel in the outer flight feathers', fits: 'rte rtn rtk rtw ~rlh bwh ~bwd ~bwi', look: { window: { strokeWidth: '12', opacity: '.8' } } },
         { label: 'None', fits: 'swh fh noh ~rth ~rlh', look: {} }
       ]},
+      { id: 'remiges', title: 'Bars on the flight feathers (from below)', help: 'Look at the pale feathers of the outer wing, between the linings and the wingtips.', check: PLATES, options: [
+        { label: 'Thick, wavy bars running right out to the wingtips', fits: 'rth' },
+        { label: 'Even bars; outer wingtips dark', fits: 'rte rtn rtw ~rtk' }
+      ]},
       { id: 'trail', title: 'Rear edge of the wing', help: 'Juveniles have blurrier rear edges than adults.', options: [
         { label: 'Blurry dusky rear edge', fits: RT + ' bwh bwd bwi rlh swh ~rsh ~fh', look: { trailing: { strokeOpacity: '.45' } } },
         { label: 'None', fits: 'rsh fh ~noh', look: {} },
         { label: 'Dark inner flight feathers, paler outer ones', fits: 'noh', look: { flight: C('dflight'), window: { strokeWidth: '14' } } }
       ]}
     ],
-    tail: [
-      { id: 'tailc', title: 'Tail pattern', options: [
+    tailtop: null, tailbelow: null,
+    tailOpts: [
         { label: 'Brown, with many narrow, even dark bands', fits: 'rte rtn rtw ~rth rsh', look: { tail: C('graybrown'), ftail: C('tailgray'), 'tbands-thin': true, 'fbands-thin': true, ttip: true, ftip: true } },
         { label: 'Narrow bands, with a wider dark band at the tip', fits: 'bwh bwd bwi swh', look: { tail: C('graybrown'), ftail: C('tailgray'), 'tbands-thin': { opacity: '.6' }, 'fbands-thin': { opacity: '.6' }, tsub: { strokeWidth: '10' }, fsub: { strokeWidth: '9' }, ttip: true, ftip: true } },
-        { label: 'Blackish, with many narrow whitish bands', fits: 'rth',
+        { label: 'Thick, irregular, arched dark bands; pale feather tips give a spiky look', fits: 'rth', check: PLATES,
           look: { tail: C('dark'), ftail: C('tailgray'), 'tbands-thin': { stroke: C('white'), opacity: '.75' }, 'fbands-thin': { stroke: C('white'), opacity: '.6' } } },
-        { label: 'White, with narrow dark bands', fits: 'rtk', look: { tail: C('tailwhite'), ftail: C('tailwhite'), 'tbands-thin': true, 'fbands-thin': true } },
+        { label: 'Whitish, often tinted reddish, with thin bands that fade toward the base', fits: 'rtk', check: PLATES, look: { tail: C('tailwhite'), ftail: C('tailwhite'), 'tbands-thin': true, 'fbands-thin': true } },
         { label: 'White base and a smudgy dusky tip', fits: 'rlh fh', look: { tail: C('tailwhite'), ftail: C('tailwhite'), tsub: { opacity: '.5' }, fsub: { opacity: '.5' } } },
         { label: 'Brown, with a few bold dark bands', fits: 'noh', look: { tail: C('graybrown'), ftail: C('tailgray'), 'tbands-bold': true, 'fbands-bold': true } }
-      ]},
-      RUMP
     ],
     underparts: [
       { id: 'color', title: 'Overall color below', options: [
         { label: 'Whitish to buff', fits: 'rte rtn rtk rtw rsh swh rlh fh ~rth bwh', look: body('pale') },
         { label: 'Rich rufous-orange', fits: 'noh ~swh', look: body('buff') },
-        { label: 'Dark brown (dark morph)', morph: true, fits: 'rtw rth swh rlh fh bwd ~bwi', look: mix(body('dark'), { head: C('dark'), fhead: C('dark') }) },
+        { label: 'Dark brown (dark morph)', morph: true, fits: 'rtw rth swh rlh fh bwd ~bwi ~rtn', look: mix(body('dark'), { head: C('dark'), fhead: C('dark') }) },
         { label: 'Rufous-brown, heavily streaked (intermediate morph)', morph: true, fits: 'bwi ~rtw ~swh', check: MORPH,
           look: mix(body('rufous'), { head: C('brown'), fhead: C('brown'), streaks: true }) }
       ]},
@@ -549,6 +587,7 @@
       ]},
       { id: 'face', title: 'Head pattern', options: [
         { label: 'Dark stripe down from the bill (malar) on a pale face', fits: 'swh ~rte bwh', check: STD, look: { head: C('pale'), malar: true } },
+        { label: 'White crown; pale eye outlined in black (“mascara”), often with a dark line behind it', fits: 'rtk', check: KR, look: { head: C('white'), fhead: C('white') } },
         { label: 'White head', fits: 'rtk ~fh', look: { head: C('white'), fhead: C('white') } },
         { label: 'Owl-like facial disk', fits: 'noh', look: { head: C('brown'), facepale: { opacity: '.5' } } },
         { label: 'Dark head', fits: 'rtn rtw rth ~rlh', look: { head: C('dark'), fhead: C('dark') } },
@@ -563,10 +602,35 @@
     ]}]
   };
 
+  AD.tailtop = [tailAbove('tailc', 'Tail from above', ABOVE_HELP, AD.tailOpts), UTC_AD, RUMP];
+  AD.tailbelow = [tailBelow('tailf', 'Tail from below', BELOW_HELP, BELOW_CHECK, AD.tailOpts, [
+    'Pale orange to salmon and nearly plain, with a thin dark band near the tip',
+    'Pale orange, with a thick dark band near the tip and a few faint bars',
+    'Salmon-orange, with many faint narrow bars and a dark band near the tip',
+    'Whitish at the base, pale orange toward the tip, with a thin band',
+    'Silvery white, often rusty near the tip, with a smudgy dark band',
+    'Dark gray, with narrow white bands',
+    'Bold dark and white bands about equally wide',
+    'White, with one broad dark band at the tip',
+    'Pale gray, with many thin bands and a wider dark band at the tip',
+    'Long and pale, with dark bars'
+  ]), UNDERTAIL_AD];
+  JUV.tailtop = [tailAbove('tailc', 'Tail from above', ABOVE_HELP, JUV.tailOpts), UTC_JUV, RUMP];
+  JUV.tailbelow = [tailBelow('tailf', 'Tail from below', BELOW_HELP, BELOW_CHECK, JUV.tailOpts, [
+    'Pale, with many narrow, even dark bands',
+    'Pale, with narrow bands and a wider dark band at the tip',
+    'Pale, with thick, wavy, irregular dark bands',
+    'Whitish, with thin bands that fade toward the base',
+    'White, with a smudgy dusky tip',
+    'Pale, with a few bold dark bands'
+  ])];
+  delete AD.tailOpts; delete JUV.tailOpts;
+
   var ANY = {
     shape: SHAPE, wingtips: WINGTIPS, legs: LEGS, date: DATE, where: WHERE,
     underwing: [PATAGIAL, CARPAL],
-    tail: [RUMP],
+    tailtop: [RUMP],
+    tailbelow: { note: 'Pick an age first: tail pattern changes with age.' },
     underparts: { note: 'Pick an age first: adults and juveniles are patterned differently below.' },
     head: { note: 'Pick an age first: eye color and head pattern change with age.' },
     back: { note: 'Pick an age first.' }
@@ -578,17 +642,17 @@
     stages: [
       { id: 'any', label: 'Not sure', name: 'Any age',
         hint: 'Juveniles are usually streaked below, with pale eyes and evenly banded tails. Adult buteos have dark eyes; adult Red-tails have red tails.',
-        qOrder: ['shape', 'underwing', 'wingtips', 'legs', 'tail', 'date', 'where'] },
+        qOrder: ['shape', 'underwing', 'wingtips', 'legs', 'tailtop', 'tailbelow', 'date', 'where'] },
       { id: 'ad', label: 'Adult', name: 'Adult',
         hint: 'Adult buteos have dark eyes; adult Red-tails have red tails. Adult male harriers are pale gray.',
-        qOrder: ['shape', 'tail', 'underwing', 'underparts', 'head', 'back', 'wingtips', 'legs', 'date', 'where'] },
+        qOrder: ['shape', 'tailtop', 'tailbelow', 'underwing', 'underparts', 'head', 'back', 'wingtips', 'legs', 'date', 'where'] },
       { id: 'juv', label: 'Juvenile', name: 'Juvenile (first year)',
         hint: 'Pale eyes, brown and streaked below, tail evenly banded. Young Red-tails have brown, banded tails, not red.',
-        qOrder: ['shape', 'underwing', 'underparts', 'tail', 'head', 'back', 'wingtips', 'legs', 'date', 'where'] }
+        qOrder: ['shape', 'underwing', 'underparts', 'tailtop', 'tailbelow', 'head', 'back', 'wingtips', 'legs', 'date', 'where'] }
     ],
     defaultStage: 'ad',
     // Close-up for each answer button: a square of the diagram around that part
-    thumbs: { head: '90 42 68 68', eye: '100 56 28 28', back: '126 96 104 104', legs: '100 222 64 64', tail: '388 172 84 84', tailc: '122 228 112 112',
+    thumbs: { head: '90 42 68 68', eye: '100 56 28 28', back: '126 96 104 104', legs: '100 222 64 64', tailf: '388 172 84 84', tailc: '122 228 112 112',
               underparts: '68 96 144 144', underwing: '262 46 160 160', shape: '264 10 334 334', wingtips: '130 210 100 100' },
     partToQ: PART_TO_Q, qOrder: Q_ORDER, qNames: Q_NAMES,
     data: { any: ANY, ad: AD, juv: JUV },
