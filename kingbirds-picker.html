@@ -5,20 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Kingbird Picker</title>
-<meta name="description" content="Tap parts of a yellow-bellied kingbird, pick what you see, and get a ranked list: Tropical or Couch’s Kingbird, for south Texas.">
+<meta name="description" content="Tap parts of a kingbird, pick what you see, and get a ranked list: Western, Cassin’s, Couch’s or Tropical Kingbird, for Texas and Iowa.">
 <link rel="stylesheet" href="picker.css?v=5">
 <style>
   :root { --bird-leg: #2f2b28;
-          --c-yellow: #f2d23c; --c-paleyellow: #ecd97c; --c-olivewash: rgba(150, 148, 82, .55);
+          --c-yellow: #f2d23c; --c-paleyellow: #ecd97c; --c-olivewash: rgba(150, 148, 82, .55); --c-chest: #e4e1d3;
           --c-head: #9a9ea2; --c-ear: #63686d; --c-throat: #e6e7e3;
-          --c-olive: #8f9670; --c-greenolive: #8a9a5e; --c-grayolive: #92958a;
-          --c-wing: #6a5d50; --c-primary: #4a4038; --c-black: #2a2522; --c-edge: #ece6d8; --c-tail: #4d4137;
+          --c-headpale: #b9bdc0; --c-earpale: #7f8488; --c-headdark: #6c7075; --c-eardark: #54585c;
+          --c-palegray: #cfd2d3; --c-darkgray: #878b8f; --c-paleth: #ecedec; --c-white: #fcfcfa;
+          --c-olive: #8f9670; --c-greenolive: #8a9a5e; --c-grayolive: #92958a; --c-ashy: #a6a99c; --c-darkolive: #6f7363;
+          --c-wing: #6a5d50; --c-primary: #4a4038; --c-black: #2a2522; --c-edge: #ece6d8; --c-tail: #5a4b3e; --c-buff: #e6dcc0;
           --c-wire: #8d8a84; --c-surface: #ffffff; }
   .part[data-part="head"] { fill: var(--c-head); }
   .part[data-part="ear"] { fill: var(--c-ear); stroke: none; }
   .part[data-part="throat"] { fill: var(--c-throat); stroke: none; }
-  .part[data-part="breast"], .part[data-part="belly"] { fill: var(--c-yellow); }
-  .part[data-part="breast"] { stroke: none; }
+  .part[data-part="breast"] { fill: var(--c-chest); stroke: none; }
+  .part[data-part="belly"] { fill: var(--c-yellow); }
   .part[data-part="undertail"] { fill: var(--c-paleyellow); stroke: none; }
   .part[data-part="back"] { fill: var(--c-olive); }
   .part[data-part="wing"], .part[data-part="secondaries"] { fill: var(--c-wing); }
@@ -27,8 +29,10 @@
   .part[data-part="bill"] { fill: var(--c-black); }
   .part[data-part="legs"] { stroke: var(--bird-leg); stroke-width: 3; stroke-linecap: round; }
   svg .part[data-part="legs"].answered { stroke: var(--hi-line); stroke-width: 4; }
-  svg [data-look="tail-fork"], svg [data-look="head-flat"], svg [data-look="bill-long"] { display: inline; stroke: none; }
-  svg [data-look="tail-notch"], svg [data-look="head-round"], svg [data-look="bill-blunt"] { stroke: none; }
+  /* Shape groups that show by default; the parts inside them stay tappable */
+  svg [data-look="tail-notch"], svg [data-look="head-flat"], svg [data-look="bill-long"], svg [data-look="pside"] { display: inline; stroke: none; }
+  svg [data-look="tail-fork"], svg [data-look="tail-square"], svg [data-look="head-round"], svg [data-look="bill-blunt"], svg [data-look="bill-small"] { stroke: none; }
+  svg [data-look] .part { pointer-events: auto; }
   svg [data-look="pedges"] { stroke: var(--c-edge); }
   .eye { fill: #1f1c1a; pointer-events: none; }
   .side-label { fill: var(--muted); font-size: 13px; font-style: italic; }
@@ -37,9 +41,9 @@
 </head>
 <body>
 <main>
-  <p class="kicker"><a class="home" href="index.html">← Home</a> · Tricky birds · Texas</p>
+  <p class="kicker"><a class="home" href="index.html">← Home</a> · Tricky birds · Texas &amp; Iowa</p>
   <h1>Kingbird Picker</h1>
-  <p class="lede">For a yellow-bellied kingbird in south Texas. First rule out Western and Cassin’s: their chests are gray, not yellow, and their tails are black and square. Then pick the season, tap any part of the bird and choose what you see. Voice settles it; without voice, add up the bill, the wing, the chest and the tail, since each one overlaps. Answers tagged <span class="unsure">check</span> aren’t confirmed yet. For the full write-up, see the <a href="kingbirds.html">kingbird reference page</a>.</p>
+  <p class="lede">Western, Cassin’s, Couch’s or Tropical? Start with the chest and the wingtip: a gray chest and a very long wingtip mean Western or Cassin’s; a yellow chest and a short wingtip mean Couch’s or Tropical. Then the tail splits Western from Cassin’s, and the folded wing, bill and chest split Couch’s from Tropical. Pick the season, tap any part of the bird and choose what you see. Voice settles every pair. Answers tagged <span class="unsure">check</span> aren’t confirmed yet. For the full write-up, see the <a href="kingbirds.html">kingbird reference page</a>.</p>
 
   <div class="layout">
     <div class="stack">
@@ -73,7 +77,7 @@
     </section>
   </div>
 
-  <footer><a href="index.html">← All bird pages</a> · Answers come from the <a href="kingbirds.html">kingbird reference page</a> and its sources, mainly Cin-Ty Lee’s 2022 <cite>Texas Birds Annual</cite> article. Things tagged <span class="unsure">check</span> aren’t confirmed; the full list is in the reference page’s <a href="kingbirds.html#to-check">To check</a> section.</footer>
+  <footer><a href="index.html">← All bird pages</a> · Answers come from the <a href="kingbirds.html">kingbird reference page</a> and its sources, mainly Cin-Ty Lee’s kingbird talk and his 2022 <cite>Texas Birds Annual</cite> article. Things tagged <span class="unsure">check</span> aren’t confirmed; the full list is in the reference page’s <a href="kingbirds.html#to-check">To check</a> section.</footer>
 </main>
 
 <div class="bar" id="bar"><span id="bar-text"></span><button type="button" class="clear">↺</button><a href="#results">See results ↓</a></div>
@@ -90,6 +94,9 @@
     <g transform="rotate(42 240 150)">
       <g data-look="tail-fork"><path class="part" data-part="tail" d="M312,139 L424,134 L410,153 L424,171 L310,166 Z"/></g>
       <g data-look="tail-notch"><path class="part" data-part="tail" d="M312,140 L404,140 Q412,141 412,147 L406,153 L412,159 Q412,165 404,166 L310,166 Z"/></g>
+      <g data-look="tail-square"><path class="part" data-part="tail" d="M312,140 L426,140 L426,166 L310,166 Z"/></g>
+      <path data-look="tail-white" d="M332,142.6 L425,142.6 M332,163.4 L425,163.4" style="fill:none;stroke:var(--c-white);stroke-width:3"/>
+      <path data-look="tail-tip" class="no-stroke" d="M418,140.8 L425.2,140.8 L425.2,165.2 L418,165.2 Z" style="fill:var(--c-buff)"/>
       <ellipse class="part" data-part="belly" cx="240" cy="150" rx="86" ry="44"/>
       <g clip-path="url(#kb-body)">
         <ellipse class="part" data-part="undertail" cx="322" cy="182" rx="34" ry="14"/>
@@ -103,8 +110,10 @@
     </g>
     <g transform="rotate(42 240 150)">
       <path class="part" data-part="wing" d="M184,118 C218,106 254,106 282,112 L276,140 C248,146 214,146 196,144 Z"/>
-      <path class="part" data-part="primaries" d="M248,132 C284,132 318,136 340,142 L384,150 L380,156 C340,157 290,153 250,148 Z"/>
-      <path data-look="pedges" d="M250,138 C290,139 330,143 378,151 M250,143 C290,145 330,149 374,154" style="fill:none;stroke:var(--c-edge);stroke-width:1.6"/>
+      <g data-look="pside">
+        <path class="part" data-part="primaries" d="M248,132 C284,132 318,136 340,142 L384,150 L380,156 C340,157 290,153 250,148 Z"/>
+        <path data-look="pedges" d="M250,138 C290,139 330,143 378,151 M250,143 C290,145 330,149 374,154" style="fill:none;stroke:var(--c-edge);stroke-width:1.6"/>
+      </g>
       <path class="part" data-part="secondaries" d="M258,113 C288,111 316,117 338,128 L332,140 C308,136 284,134 258,134 Z"/>
       <path d="M262,120 C290,119 314,124 334,133 M262,127 C288,127 310,131 332,138" style="fill:none;stroke:var(--c-edge);stroke-width:1.8;pointer-events:none"/>
     </g>
@@ -114,6 +123,7 @@
     <path class="part" data-part="ear" d="M130,70 C142,68 158,70 170,76 C164,86 150,88 140,85 C133,82 130,77 130,70 Z"/>
     <g data-look="bill-long"><path class="part" data-part="bill" d="M129,68.5 L96,72.5 Q92,73.5 93,76.5 L96,75.8 L129,80 Z"/></g>
     <g data-look="bill-blunt"><path class="part" data-part="bill" d="M129,67 C117,67 106,70 100,74.5 Q100,77 104,77.4 L129,81 Z"/></g>
+    <g data-look="bill-small"><path class="part" data-part="bill" d="M129,69.5 C120,70 112,72 106,74.6 Q105,76.6 108,76.8 L129,79.5 Z"/></g>
     <circle class="eye" cx="140" cy="72" r="3.6"/>
     <circle cx="141" cy="71" r="1" style="fill:#fff;pointer-events:none"/>
     </g>
@@ -126,6 +136,9 @@
     <path class="part" data-part="primaries" d="M518,112 C528,152 524,196 504,236 L498,232 C510,196 512,156 508,116 Z"/>
     <g data-look="tail-fork"><path class="part" data-part="tail" d="M466,220 L494,220 L508,294 L480,276 L452,294 Z"/></g>
     <g data-look="tail-notch"><path class="part" data-part="tail" d="M467,220 L493,220 L498,282 Q498,287 493,287 L480,281 L467,287 Q462,287 462,282 Z"/></g>
+    <g data-look="tail-square"><path class="part" data-part="tail" d="M466,220 L494,220 L499,290 L461,290 Z"/></g>
+    <path data-look="tail-white" d="M464.6,234 L462.9,289 M495.4,234 L497.1,289" style="fill:none;stroke:var(--c-white);stroke-width:3.4"/>
+    <path data-look="tail-tip" class="no-stroke" d="M461.6,283.5 L498.4,283.5 L498.8,289.3 L461.2,289.3 Z" style="fill:var(--c-buff)"/>
     <ellipse class="part" data-part="belly" cx="480" cy="160" rx="38" ry="64"/>
     <ellipse class="part" data-part="undertail" cx="480" cy="218" rx="17" ry="14"/>
     <path class="part" data-part="breast" d="M446,120 C450,104 510,104 514,120 C516,142 444,142 446,120 Z"/>
@@ -136,6 +149,7 @@
     <ellipse class="part" data-part="throat" cx="480" cy="96" rx="20" ry="15"/>
     <g data-look="bill-long"><path class="part" data-part="bill" d="M474,70 L480,30 L486,70 Z"/></g>
     <g data-look="bill-blunt"><path class="part" data-part="bill" d="M468,70 L480,38 L492,70 Z"/></g>
+    <g data-look="bill-small"><path class="part" data-part="bill" d="M471,70 L480,46 L489,70 Z"/></g>
     <path d="M400,206 L560,204" style="stroke:var(--c-wire);stroke-width:3;fill:none;pointer-events:none"/>
     <path class="part stroke-only" data-part="legs" d="M472,196 L471,205 M488,196 L489,205"/>
   </g>
@@ -143,6 +157,7 @@
 
   <!-- labels -->
   <g class="label" data-q="bill"><line x1="40" y1="38" x2="46" y2="74"/><text x="40" y="30" text-anchor="middle">Bill</text></g>
+  <g class="label" data-q="head"><line x1="150" y1="30" x2="130" y2="58"/><text x="150" y="22" text-anchor="middle">Head</text></g>
   <g class="label" data-q="back"><line x1="236" y1="38" x2="238" y2="118"/><text x="236" y="30" text-anchor="middle">Back</text></g>
   <g class="label" data-q="wing"><line x1="330" y1="150" x2="270" y2="186"/><text x="334" y="146" text-anchor="start">Wing</text></g>
   <g class="label" data-q="chest"><line x1="44" y1="168" x2="92" y2="128"/><text x="40" y="186" text-anchor="middle">Chest</text></g>
@@ -156,105 +171,143 @@
   function C(n) { return 'var(--c-' + n + ')'; }
   function mix() { var o = {}; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
   var HIDE = { display: 'none' };
-  var LEE = 'Lee (2022): a real but overlapping difference; use it only with other marks.';
+  var LEE = 'Lee (2022): a real but overlapping difference between Couch’s and Tropical; use it only with other marks.';
+  function proj(s) { var t = { transform: 'scaleX(' + s + ')', transformOrigin: '0% 50%' }; return { pside: t }; }
 
+  // AOS order
   var SPECIES = [
     { id: 'tr', name: 'Tropical Kingbird' },
-    { id: 'co', name: 'Couch’s Kingbird' }
+    { id: 'co', name: 'Couch’s Kingbird' },
+    { id: 'ca', name: 'Cassin’s Kingbird' },
+    { id: 'we', name: 'Western Kingbird' }
   ];
-  var PART_TO_Q = { bill: 'bill', head: 'shape', ear: 'shape', legs: 'shape', throat: 'chest', breast: 'chest', belly: 'chest', undertail: 'chest',
-                    back: 'back', wing: 'wing', secondaries: 'wing', primaries: 'wing', tail: 'tail' };
-  var Q_NAMES = { voice: 'Voice', bill: 'Bill', wing: 'Wing', chest: 'Chest', tail: 'Tail', shape: 'Shape & head', back: 'Back',
-                  habitat: 'Habitat', where: 'Where in Texas' };
-  var Q_ORDER = ['voice', 'bill', 'wing', 'chest', 'tail', 'shape', 'back', 'habitat', 'where'];
+  var PART_TO_Q = { bill: 'bill', head: 'head', ear: 'head', throat: 'chest', breast: 'chest', belly: 'chest', undertail: 'chest',
+                    legs: 'shape', back: 'back', wing: 'wing', secondaries: 'wing', primaries: 'wing', tail: 'tail' };
+  var Q_NAMES = { voice: 'Voice', chest: 'Chest', wing: 'Wing', tail: 'Tail', head: 'Head', bill: 'Bill', shape: 'Shape', back: 'Back',
+                  habitat: 'Habitat', where: 'Where' };
+  var Q_ORDER = ['voice', 'chest', 'wing', 'tail', 'head', 'bill', 'shape', 'back', 'habitat', 'where'];
 
   var VOICE = [
-    { id: 'call', title: 'Call', help: 'Voice is the one sure mark. Record it if you can.', options: [
+    { id: 'call', title: 'Call', help: 'Voice settles every pair. Record it if you can. Couch’s and Cassin’s both have burry calls; Couch’s is a long, drawn-out note, Cassin’s a short, loud two-part one.', options: [
       { label: 'High, thin twittering, like a rapid staccato trill: pip-pip-pip-pirrrr', fits: 'tr' },
       { label: 'A burry brrREEeeeer: rises, then falls in a long, drawn-out tail', fits: 'co' },
-      { label: 'Short, single pip notes, lower than Tropical’s twitter', fits: 'co ~tr', check: 'Lee (2022) says Couch’s gives isolated pips; whether Tropical ever gives single notes like these is not covered.' }
-    ]},
-    { id: 'song', title: 'Dawn song', options: [
-      { label: '2–5 short puwee phrases, then a fast string of pips and twitters', fits: 'co' },
-      { label: 'A long, high, drawn-out twitter', fits: 'tr' }
+      { label: 'Short, single pip notes, lower than Tropical’s twitter', fits: 'co ~tr', check: 'Lee (2022) says Couch’s gives isolated pips; whether Tropical ever gives single notes like these is not covered.' },
+      { label: 'A loud, burry, two-part chi-BEER or ch-bew, often repeated', fits: 'ca' },
+      { label: 'Sharp kip or whit notes and squeaky, bickering chatters', fits: 'we' }
     ]}
   ];
-  var BILL = [
-    { id: 'billside', title: 'Bill from the side', help: 'Takes practice; compare with photos.', check: LEE, options: [
-      { label: 'Long and slim, straight along the top, with a pointed, slightly hooked tip: a “mean” look', fits: 'tr ~co', look: {} },
-      { label: 'Shorter, curved along the top, with a blunter tip: more conical', fits: 'co ~tr', look: { 'bill-long': HIDE, 'bill-blunt': true } }
-    ]},
-    { id: 'billbelow', title: 'Bill from below', help: 'Easy to see on a bird perched high above you.', check: LEE, options: [
-      { label: 'Narrow at the base', fits: 'tr ~co', look: {} },
-      { label: 'Broad at the base', fits: 'co ~tr', look: { 'bill-long': HIDE, 'bill-blunt': true } }
-    ]}
-  ];
+  var CHEST = [{ id: 'chest', title: 'Upper chest', help: 'All four have yellow bellies. Look just below the throat.', options: [
+    { label: 'Pale gray, blending softly into a pale throat', fits: 'we', look: { breast: C('palegray'), throat: C('paleth') } },
+    { label: 'Dark gray, with a sharply white chin and throat', fits: 'ca', look: { breast: C('darkgray'), throat: C('white') } },
+    { label: 'Bold, solid yellow right up to the pale throat: strong contrast', fits: 'co ~tr', check: LEE, look: { breast: C('yellow') } },
+    { label: 'Yellow with a dingy olive wash across the upper chest: less contrast', fits: 'tr ~co', check: LEE, look: { olivewash: true, breast: C('paleyellow'), belly: C('paleyellow') } }
+  ]}];
+  var PROJ = { id: 'proj', title: 'Wingtip length (past the tertials)', help: 'Compare how far the wingtip sticks out past the longest tertial with the length of the tertials themselves. Works from any photo.', options: [
+    { label: 'Very long: nearly as long as the tertials', fits: 'we ca', look: proj(1.2) },
+    { label: 'Medium: well over half the tertial length', fits: 'co ~tr', check: LEE, look: {} },
+    { label: 'Short: about half the tertial length or less', fits: 'tr ~co', check: LEE, look: proj(0.9) }
+  ]};
   function panel(worn) {
-    return { id: 'panel', title: 'Primaries (the long feathers at the bottom of the folded wing)',
-      help: 'Both have white edges on the feathers above them. Wait until the primaries show, and beware shade and glare.' + (worn ? ' In worn summer birds this mark is unreliable.' : ''),
+    return { id: 'panel', title: 'Primaries on a yellow-chested bird (the lowest feathers of the folded wing)',
+      help: 'For Couch’s and Tropical. Both have white edges on the feathers above them. Wait until the primaries show, and beware shade and glare.' + (worn ? ' In worn summer birds this mark is unreliable.' : ''),
       check: worn ? 'Lee (2022): worn feathers can erase or fake the pale edges in summer.' : undefined, options: [
       { label: 'Pale-edged too, so the whole folded wing looks striped (low contrast)', fits: worn ? 'tr ~co' : 'tr', look: { pedges: true } },
       { label: 'Plain blackish, contrasting with the white-edged feathers above', fits: worn ? 'co ~tr' : 'co', look: { primaries: C('black') } }
     ]};
   }
-  var PROJ = { id: 'proj', title: 'Wingtip length (past the tertials)', help: 'Compare how far the wingtip sticks out past the longest tertial with the length of the tertials themselves. Works from any photo.', check: LEE, options: [
-    { label: 'Short: about half the tertial length or less', fits: 'tr ~co', look: {} },
-    { label: 'Long: well over half the tertial length', fits: 'co ~tr', look: { primaries: { transform: 'scaleX(1.18)', transformOrigin: '0% 50%' }, pedges: { transform: 'scaleX(1.18)', transformOrigin: '0% 50%' } } }
+  var COVERTS = { id: 'coverts', title: 'Wing coverts on a gray-chested bird', help: 'For Western and Cassin’s.', options: [
+    { label: 'Pale tips and edges give the inner wing an obvious scaly pattern', fits: 'ca', check: 'Audubon and the Texas Breeding Bird Atlas. Juveniles of both have pale wing edges.' },
+    { label: 'Fairly plain, with only fine pale edges', fits: 'we', check: 'Inferred from Audubon’s comparison with Cassin’s.' }
   ]};
-  var CHEST = [{ id: 'chest', title: 'Upper chest', check: LEE, options: [
-    { label: 'Bold, solid yellow right up to the pale gray throat: strong contrast', fits: 'co ~tr', look: { breast: C('yellow'), belly: C('yellow') } },
-    { label: 'Paler yellow, with a dingy olive wash across the upper chest: less contrast', fits: 'tr ~co', look: { olivewash: true, breast: C('paleyellow'), belly: C('paleyellow') } }
+  function tail(worn) {
+    return [
+      { id: 'tailcolor', title: 'Tail color and sides', help: 'From below or in flight. Pale feather edges on a brown tail can look white in backlight.' + (worn ? ' Molting birds can show odd tails, and worn white edges are harder to see.' : ''), options: [
+        { label: 'Black, with clean white outer edges', fits: 'we', look: { tail: C('black'), 'tail-white': true } },
+        { label: 'Black, with a pale buffy tip and only faint pale sides', fits: 'ca', look: { tail: C('black'), 'tail-tip': true } },
+        { label: 'Dark blackish brown, often with thin pale edges along the feathers', fits: 'tr co', look: {} }
+      ]},
+      { id: 'tailtip', title: 'Tail tip', help: 'Lee: a forked tail puts you in the Couch’s–Tropical camp; Western and Cassin’s show square tails unless molting.', options: [
+        { label: 'Square or nearly so', fits: 'we ca ~co', look: { 'tail-notch': HIDE, 'tail-square': true } },
+        { label: 'Shallow notch with rounded corners', fits: 'co ~tr', check: LEE, look: {} },
+        { label: 'Deeper fork with sharp corners; may flare toward the tip', fits: 'tr ~co', check: LEE, look: { 'tail-notch': HIDE, 'tail-fork': true } }
+      ]}
+    ];
+  }
+  var HEAD = [
+    { id: 'headcolor', title: 'Head and face', options: [
+      { label: 'Pale gray, with a dark line through the eye', fits: 'we', look: { head: C('headpale'), ear: C('earpale') } },
+      { label: 'Dark gray, the cheek darker still, with a sharply white chin and a white mustache', fits: 'ca', look: { head: C('headdark'), ear: C('eardark'), throat: C('white') } },
+      { label: 'Gray, with a darker gray mask through the eye and ear', fits: 'tr co', look: {} }
+    ]},
+    { id: 'crown', title: 'Crown shape', help: 'Mainly for Couch’s and Tropical.', check: LEE, options: [
+      { label: 'Flat crown with a shallow, sloping forehead', fits: 'tr ~co', look: {} },
+      { label: 'Rounded, slightly peaked crown with a steeper forehead (a little dove-like)', fits: 'co ~tr', look: { 'head-flat': HIDE, 'head-round': true } }
+    ]}
+  ];
+  var BILL = [
+    { id: 'billside', title: 'Bill from the side', help: 'Takes practice; compare with photos.', options: [
+      { label: 'Long and slim, straight along the top, with a pointed, slightly hooked tip: a “mean” look', fits: 'tr ~co', check: LEE, look: {} },
+      { label: 'Shorter, curved along the top, with a blunter tip: more conical', fits: 'co ~tr', check: LEE, look: { 'bill-long': HIDE, 'bill-blunt': true } },
+      { label: 'Small and short for a kingbird', fits: 'we ~ca', check: 'Birds of the World: Western’s bill is smaller than the other three. Audubon says Cassin’s is larger than Western’s.', look: { 'bill-long': HIDE, 'bill-small': true } }
+    ]},
+    { id: 'billbelow', title: 'Bill from below', help: 'Easy to see on a bird perched high above you. Mainly for Couch’s and Tropical.', check: LEE, options: [
+      { label: 'Narrow at the base', fits: 'tr ~co', look: {} },
+      { label: 'Broad at the base', fits: 'co ~tr', look: { 'bill-long': HIDE, 'bill-blunt': true } }
+    ]}
+  ];
+  var SHAPE = [{ id: 'shape', title: 'Overall shape', help: 'Lee: Couch’s longer wingtip makes its tail look shorter.', check: LEE, options: [
+    { label: 'Long and slim; the tail looks long past the short wingtip', fits: 'tr ~co', look: proj(0.9) },
+    { label: 'Compact and barrel-chested; the tail looks shorter', fits: 'co ~tr', look: { 'head-flat': HIDE, 'head-round': true } }
   ]}];
-  var TAIL = [{ id: 'tail', title: 'Tail tip', help: 'Both have dark brown tails, never black with white sides (Western). Pale feather edges can look white in backlight.', check: LEE, options: [
-    { label: 'Deeper fork with sharp corners; may flare toward the tip', fits: 'tr ~co', look: {} },
-    { label: 'Shallow notch with rounded corners; shorter', fits: 'co ~tr', look: { 'tail-fork': HIDE, 'tail-notch': true } }
+  var BACK = [{ id: 'back', title: 'Back color', help: 'Hard to judge; light changes it.', options: [
+    { label: 'Greenish olive', fits: 'co tr', check: 'Lee’s talk: both have greenish backs, which helps separate them from Western and Cassin’s, but not always.', look: { back: C('greenolive') } },
+    { label: 'Pale ashy gray, washed olive', fits: 'we', look: { back: C('ashy') } },
+    { label: 'Dark olive-gray', fits: 'ca', look: { back: C('darkolive') } }
   ]}];
-  var SHAPE = [{ id: 'shape', title: 'Overall shape and head', check: LEE, options: [
-    { label: 'Long and slim; flat crown with a shallow, sloping forehead', fits: 'tr ~co', look: {} },
-    { label: 'Compact and barrel-chested; rounded head with a steeper forehead (a little dove-like)', fits: 'co ~tr', look: { 'head-flat': HIDE, 'head-round': true, 'tail-fork': HIDE, 'tail-notch': true } }
+  var HABITAT = [{ id: 'habitat', title: 'Habitat', help: 'A tendency only.', options: [
+    { label: 'Open lowland country, farms and towns, on wires and fences', fits: 'we tr ~co' },
+    { label: 'Brushy woodland edges and thorn scrub', fits: 'co ~tr', check: 'Lee (2022) and the Texas Breeding Bird Atlas; a tendency only.' },
+    { label: 'Higher, rolling country: oak or pinyon–juniper savanna and mountain canyons', fits: 'ca ~we' }
   ]}];
-  var BACK = [{ id: 'back', title: 'Back color', help: 'Hard to judge; light changes it.', check: 'From search-result summaries of Birds of the World and All About Birds; Lee (2022) doesn’t use it.', options: [
-    { label: 'Greener olive', fits: 'co ~tr', look: { back: C('greenolive') } },
-    { label: 'Grayer olive', fits: 'tr ~co', look: { back: C('grayolive') } }
-  ]}];
-  var HABITAT = [{ id: 'habitat', title: 'Habitat', check: 'Lee (2022) and the Texas Breeding Bird Atlas; a tendency only.', options: [
-    { label: 'Open country with scattered trees; high perches and phone wires in towns and along roads', fits: 'tr ~co' },
-    { label: 'Brushier woodland edges and thorn scrub', fits: 'co ~tr' }
-  ]}];
-  function where(extra) {
-    return [{ id: 'where', title: 'Where in Texas', help: extra, options: [
-      { label: 'Lower Rio Grande Valley (Brownsville to Falcon Dam)', fits: 'tr co' },
-      { label: 'Big Bend (Rio Grande Village, Cottonwood Campground)', fits: 'tr', check: 'Tropical has nested at Cottonwood Campground since 1997 (Texas Breeding Bird Atlas). Couch’s is very rare in Big Bend; winter status there not checked.' },
-      { label: 'Rest of south Texas: Del Rio, San Antonio, Victoria', fits: 'co ~tr' },
-      { label: 'Farther north or east: Austin, Houston, the upper coast', fits: 'co ~tr' },
-      { label: 'Barrier islands (South Padre, Mustang Island)', fits: 'tr ~co', check: 'Lee (2022): Couch’s tends to be rare on the barrier islands. How often Tropical turns up there is not covered.' }
+  function where(help) {
+    return [{ id: 'where', title: 'Where', help: help, options: [
+      { label: 'Iowa', fits: 'we', check: 'Iowa Ornithologists’ Union checklist: Cassin’s, Couch’s and Tropical have no accepted Iowa records.' },
+      { label: 'Lower Rio Grande Valley (Brownsville to Falcon Dam)', fits: 'tr co ~we' },
+      { label: 'Rest of south Texas: Del Rio, San Antonio, Victoria', fits: 'co we ~tr' },
+      { label: 'Upper Texas coast: Houston, Galveston', fits: 'co we ~tr', check: 'Western has nested in Houston since the 1980s, mostly at power substations (Texas Breeding Bird Atlas).' },
+      { label: 'Panhandle, north and central Texas, Edwards Plateau', fits: 'we ~co ~tr' },
+      { label: 'Trans-Pecos lowlands and the Big Bend river (Rio Grande Village, Cottonwood Campground)', fits: 'we ~tr ~ca', check: 'Tropical has nested at Cottonwood Campground since 1997 (Texas Breeding Bird Atlas); its winter status there is not checked.' },
+      { label: 'Trans-Pecos mountains above about 4,000 ft (Davis, Guadalupe, Chisos)', fits: 'ca ~we', check: 'Texas Breeding Bird Atlas: most Cassin’s nest in the Davis and Guadalupe Mountains. Chisos status not checked.' },
+      { label: 'A stray far out of range, especially near a coast in fall', fits: 'tr ~co ~we', check: 'Lee’s talk: Tropical wanders far more than Couch’s, mostly in fall along both coasts. Western also strays east in fall.' }
     ]}];
   }
-  function base(worn) { return { voice: VOICE, bill: BILL, wing: [panel(worn), PROJ], chest: CHEST, tail: TAIL, shape: SHAPE, back: BACK, habitat: HABITAT }; }
+  function base(worn) { return { voice: VOICE, chest: CHEST, wing: [PROJ, panel(worn), COVERTS], tail: tail(worn), head: HEAD, bill: BILL, shape: SHAPE, back: BACK, habitat: HABITAT }; }
+  var ORDER = ['voice', 'chest', 'wing', 'tail', 'head', 'bill', 'shape', 'where', 'back', 'habitat'];
+  var DATA = {
+    spring: mix(base(false), { where: where('Western arrives in Texas mid-April to mid-May and in Iowa from mid-April (earliest Apr 14). Cassin’s reaches the Trans-Pecos from early April. Couch’s numbers rise in south Texas from mid-March. Tropical wanders north in spring.') }),
+    summer: mix(base(true), { where: where('All four nest in Texas: Western almost statewide, Cassin’s in the Trans-Pecos mountains, Couch’s across south Texas, Tropical in the Valley and Big Bend. Western nests in western and central Iowa.') }),
+    fall: mix(base(false), { where: where('Cassin’s leaves mid-August to early October. Western leaves Iowa by early October (latest Nov 3) and stops to molt its flight feathers in Mexico. Fall is when Tropical, and less often Couch’s, strays far north.') }),
+    winter: mix(base(false), { where: where('Couch’s and Tropical stay in south Texas, though some Couch’s leave in some winters. Western is rare on the Texas coast after early January; Cassin’s is casual. Neither winters in Iowa.') }),
+    any: mix(base(false), { where: where() })
+  };
+  var STAGES = [
+    { id: 'spring', label: 'Spring', name: 'Spring (March–May)', qOrder: ORDER, hint: 'All four call a lot. Westerns and Cassin’s arrive from mid-April.' },
+    { id: 'summer', label: 'Summer', name: 'Summer (June–August)', qOrder: ['voice', 'chest', 'tail', 'wing', 'head', 'bill', 'shape', 'where', 'back', 'habitat'], hint: 'Adults look worn, so the wing panel of Couch’s and Tropical is less reliable. Lean on voice, chest, bill and tail.' },
+    { id: 'fall', label: 'Fall', name: 'Fall (September–November)', qOrder: ORDER, hint: 'Fresh juveniles have pale wing edges. Molting birds can show odd tails.' },
+    { id: 'winter', label: 'Winter', name: 'Winter (December–February)', qOrder: ['voice', 'chest', 'wing', 'bill', 'tail', 'head', 'shape', 'where', 'back', 'habitat'], hint: 'Almost any winter kingbird in Texas is Couch’s or Tropical. Western is rare after early January and Cassin’s casual.' },
+    { id: 'any', label: 'Not sure', name: 'Any season', qOrder: ORDER, hint: 'All marks, with the wing panel treated as reliable.' }
+  ];
 
-  var FRESH = mix(base(false), { where: where('In some winters many Couch’s leave south Texas; others spread north and east along the coast. Tropical stays in the Valley all year.') });
-  var SPRING = mix(base(false), { where: where('Couch’s numbers rise from mid-March to early April as birds return. Tropical wanders north to the Edwards Plateau and the upper coast in spring and summer.') });
-  var SUMMER = mix(base(true), { where: where('Both nest in the Valley. Tropical also nests at Big Bend and sometimes farther north.') });
-  var ANY = mix(base(false), { where: where() });
-
-  var LOOK = {};
   Picker({
     showBird: true,
     species: SPECIES,
-    stages: [
-      { id: 'fresh', label: 'Fall–winter', name: 'Fall and winter (fresh feathers)', qOrder: ['voice', 'wing', 'bill', 'chest', 'tail', 'shape', 'where', 'habitat', 'back'], look: LOOK,
-        hint: 'September to February. Feathers are fresh after the molt, so the wing panel is at its most useful.' },
-      { id: 'spring', label: 'Spring', name: 'Spring (March–May)', qOrder: ['voice', 'wing', 'bill', 'chest', 'tail', 'shape', 'where', 'habitat', 'back'], look: LOOK,
-        hint: 'Both call and sing a lot. Couch’s returns in numbers from mid-March.' },
-      { id: 'summer', label: 'Summer', name: 'Summer (worn feathers)', qOrder: ['voice', 'bill', 'chest', 'tail', 'shape', 'wing', 'where', 'habitat', 'back'], look: LOOK,
-        hint: 'June to August. Adults look worn and frayed, so lean on voice, bill and tail more than the wing panel.' },
-      { id: 'any', label: 'Not sure', name: 'Any season', qOrder: Q_ORDER, look: LOOK,
-        hint: 'All marks, with the wing panel treated as reliable.' }
-    ],
-    defaultStage: 'fresh',
+    stages: STAGES,
+    defaultStage: 'spring',
     partToQ: PART_TO_Q, qOrder: Q_ORDER, qNames: Q_NAMES,
-    data: { fresh: FRESH, spring: SPRING, summer: SUMMER, any: ANY },
-    thumbs: { billside: '40 40 80 80', billbelow: '450 22 60 60', panel: '190 140 120 120', proj: '186 140 134 134', chest: '82 70 112 112', tail: '440 214 84 84', shape: '60 36 250 250', back: '150 84 150 150' },
+    data: DATA,
+    thumbs: { billside: '40 40 80 80', billbelow: '450 22 60 60', panel: '190 140 120 120', proj: '186 140 150 150',
+              chest: '82 70 112 112', tailcolor: '440 214 84 84', tailtip: '440 214 84 84', headcolor: '62 22 110 110', crown: '62 22 110 110',
+              shape: '60 36 250 250', back: '150 84 150 150' },
     ref: 'kingbirds.html'
   });
 })();
